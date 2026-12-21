@@ -1,0 +1,62 @@
+name: Daily Freshers Job Digest
+
+on:
+  schedule:
+    # IST is UTC+5:30
+    # 08:00 AM IST = 02:30 UTC
+    - cron: '30 2 * * *'
+    # 08:30 PM IST (20:30) = 15:00 UTC
+    - cron: '0 15 * * *'
+  # Allow manual test runs from the GitHub Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freshers-job-digest
+  cancel-in-progress: false
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Kolkata
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: '587'
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      MAIL_FROM: ${{ secrets.MAIL_FROM }}
+      MAIL_TO: ${{ secrets.MAIL_TO }}
+      SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_MODEL: gemini-2.0-flash
+      DISABLE_MONGO: 'true'
+      REQUEST_DELAY_SECONDS: '0.6'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run self-test
+        run: python job_digest.py --self-test
+
+      - name: Collect fresher jobs and send email digest
+        run: python job_digest.py --send --force --no-ollama --no-mongo --max-details 5 --workers 6
+
+      - name: Upload digest HTML and blocked sources report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: job-digest-${{ github.run_number }}
+          path: |
+            out/
+            blocked_sources.md
+          retention-days: 7
+          if-no-files-found: ignore
