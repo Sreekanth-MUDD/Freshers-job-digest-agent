@@ -1,0 +1,42 @@
+# Secrets & local environment files (keep .env.example committed)
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Local databases & runtime state
+*.sqlite3
+*.sqlite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+job_digest.sqlite3
+
+# Generated digests, reports & logs
+out/
+blocked_sources.md
+*.log
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# PyInstaller build artifacts & binaries
+build/
+dist/
+*.spec
+*.exe
+
+# IDE & OS local files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
